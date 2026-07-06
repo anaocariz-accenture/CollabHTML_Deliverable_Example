@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Itinerary — Australia Coast Trip</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ocean:   #0b3d5e;
+      --teal:    #0d9488;
+      --aqua:    #22d3ee;
+      --sand:    #fef3c7;
+      --coral:   #f97316;
+      --white:   #ffffff;
+      --text:    #1e293b;
+      --muted:   #64748b;
+      --light:   #f0f9ff;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: transparent; }
+
+    /* ── VIDEO BACKGROUND ── */
+    .video-bg-wrap { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+    .video-bg { position: absolute; top: -5%; left: -5%; width: 110%; height: 110%; object-fit: cover; filter: blur(4px); }
+    .video-overlay { position: absolute; inset: 0; background: rgba(6,18,30,0.42); }
+
+    nav {
+      background: rgba(11,61,94,0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 64px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.35);
+    }
+    nav .logo { color: var(--aqua); font-size: 1.15rem; font-weight: 700; letter-spacing: .04em; text-decoration: none; }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { color: #cbd5e1; text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; }
+    nav ul a:hover, nav ul a.active { color: var(--aqua); }
+
+    .page-hero {
+      background: linear-gradient(135deg, rgba(11,61,94,0.6) 0%, rgba(13,90,122,0.5) 50%, rgba(13,148,136,0.4) 100%);
+      backdrop-filter: blur(2px);
+      padding: 5rem 6rem 4rem;
+      position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: '✈️';
+      position: absolute; right: 6rem; top: 50%; transform: translateY(-50%);
+      font-size: 9rem; opacity: .15;
+    }
+    .breadcrumb { font-size: .8rem; color: rgba(255,255,255,.5); margin-bottom: 1rem; }
+    .breadcrumb a { color: var(--aqua); text-decoration: none; }
+    .page-hero h1 { font-size: clamp(2.2rem,4vw,3.5rem); color: var(--white); font-weight: 800; margin-bottom: .8rem; }
+    .page-hero p { font-size: 1.05rem; color: rgba(255,255,255,.7); max-width: 560px; line-height: 1.7; }
+
+    .trip-meta {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(34,211,238,.2);
+      border-radius: 16px; display: flex; gap: 3rem; padding: 1.4rem 2rem;
+      margin-top: 2.5rem; width: fit-content;
+    }
+    .meta-item { text-align: center; }
+    .meta-val { display: block; font-size: 1.3rem; font-weight: 800; color: var(--aqua); }
+    .meta-key { font-size: .72rem; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .09em; }
+
+    section { padding: 4rem 6rem; }
+
+    /* FLIGHTS */
+    .flights { background: rgba(240,249,255,0.88); backdrop-filter: blur(4px); }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: .7rem; }
+    .section-title { font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; color: var(--ocean); margin-bottom: 1rem; }
+    .section-sub { font-size: 1rem; color: var(--muted); max-width: 640px; line-height: 1.7; margin-bottom: 2.5rem; }
+
+    .flight-card {
+      background: var(--white); border: 1.5px solid #e2e8f0; border-radius: 16px;
+      padding: 1.8rem 2rem; display: flex; align-items: center; gap: 2rem;
+      margin-bottom: 1rem; transition: box-shadow .2s;
+    }
+    .flight-card:hover { box-shadow: 0 8px 24px rgba(13,148,136,.12); }
+    .flight-icon { font-size: 2rem; width: 56px; height: 56px; background: var(--light); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .flight-route { flex: 1; }
+    .flight-from-to { font-size: 1.1rem; font-weight: 700; color: var(--ocean); margin-bottom: .25rem; }
+    .flight-detail { font-size: .88rem; color: var(--muted); }
+    .flight-tag {
+      background: #ede9fe; color: #6d28d9; font-size: .75rem; font-weight: 700;
+      padding: .3rem .8rem; border-radius: 99px;
+    }
+    .flight-info { text-align: right; }
+    .flight-dur { font-size: 1rem; font-weight: 700; color: var(--teal); }
+    .flight-price { font-size: .82rem; color: var(--muted); }
+
+    .tip-box {
+      background: #fef9c3; border: 1px solid #fde047; border-radius: 12px;
+      padding: 1.2rem 1.5rem; margin-top: 1.5rem; display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .tip-box p { font-size: .9rem; color: #713f12; line-height: 1.6; }
+
+    /* DAY BY DAY */
+    .days { background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); }
+    .days-grid { display: flex; flex-direction: column; gap: 0; }
+    .day-block {
+      display: grid; grid-template-columns: 180px 1fr; gap: 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .day-block:last-child { border-bottom: none; }
+    .day-sidebar {
+      padding: 2rem 2rem 2rem 0;
+      border-right: 2px solid #e2e8f0;
+      display: flex; flex-direction: column; gap: .3rem;
+    }
+    .day-num { font-size: 2rem; font-weight: 800; color: var(--teal); line-height: 1; }
+    .day-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }
+    .day-loc { font-size: .85rem; font-weight: 600; color: var(--ocean); margin-top: .3rem; }
+    .day-main { padding: 2rem 0 2rem 2.5rem; }
+    .day-title { font-size: 1.15rem; font-weight: 700; color: var(--ocean); margin-bottom: .6rem; }
+    .day-desc { font-size: .93rem; color: var(--muted); line-height: 1.7; margin-bottom: 1rem; }
+    .day-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .tag {
+      font-size: .75rem; font-weight: 600; padding: .25rem .7rem; border-radius: 99px;
+      background: var(--light); color: var(--teal); border: 1px solid #bae6fd;
+    }
+    .tag.highlight { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .tag.adventure { background: #f0fdf4; color: #166534; border-color: #86efac; }
+
+    /* STAYS */
+    .stays { background: rgba(240,249,255,0.88); backdrop-filter: blur(4px); }
+    .stays-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: .5rem; }
+    .stay-card {
+      background: var(--white); border-radius: 16px; overflow: hidden;
+      border: 1.5px solid #e2e8f0; transition: transform .2s, box-shadow .2s;
+    }
+    .stay-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.1); }
+    .stay-visual {
+      height: 130px; display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+    }
+    .stay-card:nth-child(1) .stay-visual { background: linear-gradient(135deg,#0d9488,#22d3ee); }
+    .stay-card:nth-child(2) .stay-visual { background: linear-gradient(135deg,#f97316,#fbbf24); }
+    .stay-card:nth-child(3) .stay-visual { background: linear-gradient(135deg,#6366f1,#22d3ee); }
+    .stay-body { padding: 1.4rem; }
+    .stay-city { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin-bottom: .3rem; }
+    .stay-name { font-size: 1.05rem; font-weight: 700; color: var(--ocean); margin-bottom: .4rem; }
+    .stay-desc { font-size: .85rem; color: var(--muted); line-height: 1.55; margin-bottom: .9rem; }
+    .stay-nights {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .8rem; font-weight: 600; color: var(--coral);
+      background: #fff7ed; padding: .25rem .7rem; border-radius: 99px;
+    }
+
+    /* BUDGET */
+    .budget { background: rgba(11,61,94,0.88); backdrop-filter: blur(4px); }
+    .budget .section-label { color: var(--aqua); }
+    .budget .section-title { color: var(--white); }
+    .budget .section-sub { color: rgba(255,255,255,.6); }
+    .budget-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-top: 2rem; }
+    .budget-card {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(34,211,238,.2);
+      border-radius: 16px; padding: 1.5rem; text-align: center;
+    }
+    .budget-icon { font-size: 2rem; margin-bottom: .7rem; }
+    .budget-amount { font-size: 1.6rem; font-weight: 800; color: var(--aqua); display: block; margin-bottom: .2rem; }
+    .budget-cat { font-size: .82rem; color: rgba(255,255,255,.55); }
+
+    footer {
+      background: rgba(10,22,40,0.92); color: rgba(255,255,255,.5);
+      text-align: center; padding: 2rem; font-size: .82rem;
+    }
+    footer a { color: var(--aqua); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      section { padding: 3rem 1.5rem; }
+      .page-hero { padding: 3.5rem 1.5rem 3rem; }
+      .stays-grid { grid-template-columns: 1fr; }
+      .budget-grid { grid-template-columns: repeat(2,1fr); }
+      .day-block { grid-template-columns: 1fr; }
+      .day-sidebar { border-right: none; border-bottom: 1px solid #e2e8f0; padding: 1.5rem 0 1rem; flex-direction: row; align-items: center; gap: 1rem; }
+      .day-main { padding: 1rem 0 1.5rem; }
+      .trip-meta { gap: 1.5rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="video-bg-wrap">
+  <video class="video-bg" autoplay muted loop playsinline>
+    <source src="../assets/background.mp4" type="video/mp4">
+  </video>
+  <div class="video-overlay"></div>
+</div>
+
+<nav>
+  <a class="logo" href="../index.html">🌊 AUS COAST</a>
+  <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../itinerary/" class="active">Itinerary</a></li>
+    <li><a href="../culture/">Culture</a></li>
+    <li><a href="../activities/">Activities</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="breadcrumb"><a href="../index.html">Home</a> / Itinerary</div>
+  <h1>Getting There & Around</h1>
+  <p>Flights, internal transfers, a day-by-day plan, and where to rest your head each night — everything you need to actually make this trip happen.</p>
+  <div class="trip-meta">
+    <div class="meta-item"><span class="meta-val">14</span><span class="meta-key">Days</span></div>
+    <div class="meta-item"><span class="meta-val">~£2,100</span><span class="meta-key">Flights est.</span></div>
+    <div class="meta-item"><span class="meta-val">3</span><span class="meta-key">Internal flights</span></div>
+    <div class="meta-item"><span class="meta-val">4</span><span class="meta-key">Bases</span></div>
+  </div>
+</div>
+
+<!-- FLIGHTS -->
+<section class="flights">
+  <div class="section-label">Getting There</div>
+  <h2 class="section-title">Flights & Transfers</h2>
+  <p class="section-sub">Fly into Brisbane and out of Cairns — a classic one-way routing that saves you backtracking the whole coast.</p>
+
+  <div class="flight-card">
+    <div class="flight-icon">🛫</div>
+    <div class="flight-route">
+      <div class="flight-from-to">London Heathrow → Brisbane (BNE)</div>
+      <div class="flight-detail">Singapore Airlines via SIN · depart evening, arrive Day 2 morning</div>
+    </div>
+    <span class="flight-tag">Outbound</span>
+    <div class="flight-info">
+      <div class="flight-dur">~22h total</div>
+      <div class="flight-price">from £950 return leg</div>
+    </div>
+  </div>
+
+  <div class="flight-card">
+    <div class="flight-icon">🛩️</div>
+    <div class="flight-route">
+      <div class="flight-from-to">Brisbane (BNE) → Whitsunday Coast (PPP)</div>
+      <div class="flight-detail">Jetstar domestic · Day 5 afternoon · Proserpine Airport → Airlie Beach</div>
+    </div>
+    <span class="flight-tag">Internal</span>
+    <div class="flight-info">
+      <div class="flight-dur">~2h</div>
+      <div class="flight-price">~AUD $120</div>
+    </div>
+  </div>
+
+  <div class="flight-card">
+    <div class="flight-icon">🛩️</div>
+    <div class="flight-route">
+      <div class="flight-from-to">Whitsunday Coast (PPP) → Cairns (CNS)</div>
+      <div class="flight-detail">Qantas or Virgin · Day 8 morning · direct</div>
+    </div>
+    <span class="flight-tag">Internal</span>
+    <div class="flight-info">
+      <div class="flight-dur">~1h 45m</div>
+      <div class="flight-price">~AUD $110</div>
+    </div>
+  </div>
+
+  <div class="flight-card">
+    <div class="flight-icon">🛫</div>
+    <div class="flight-route">
+      <div class="flight-from-to">Cairns (CNS) → London Heathrow</div>
+      <div class="flight-detail">Singapore Airlines via SIN · depart Day 14 evening</div>
+    </div>
+    <span class="flight-tag">Return</span>
+    <div class="flight-info">
+      <div class="flight-dur">~24h total</div>
+      <div class="flight-price">from £1,150 return leg</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <span style="font-size:1.4rem">💡</span>
+    <p><strong>Booking tip:</strong> Book the London ↔ Brisbane/Cairns open-jaw ticket together as one itinerary — it's often cheaper than two separate tickets. Use SkyScanner's "Everywhere" feature 6–9 months out for best prices. Internal Queensland flights are cheapest booked directly with Jetstar or Virgin Australia.</p>
+  </div>
+</section>
+
+<!-- DAY BY DAY -->
+<section class="days">
+  <div class="section-label">Day by Day</div>
+  <h2 class="section-title">The Full Itinerary</h2>
+  <p class="section-sub">A day-by-day breakdown that balances adventure, rest, and exploration. Built around the two big activities — reef diving and surfing.</p>
+
+  <div class="days-grid">
+
+    <div class="day-block">
+      <div class="day-sidebar">
+        <div class="day-num">1–2</div>
+        <div class="day-label">Days</div>
+        <div class="day-loc">📍 Brisbane</div>
+      </div>
+      <div class="day-main">
+        <div class="day-title">Arrive & Recover — South Bank & the River</div>
+        <div class="day-desc">Land at BNE in the morning, check in near South Bank. Spend the afternoon walking the riverside promenades, swim at the city beach at Streets Beach (free, palm-lined lagoon in the middle of the city). Evening: eat at Fish Lane or Fortitude Valley. Day 2: explore the Gallery of Modern Art (GOMA), grab coffee in West End, wander Kangaroo Point Cliffs at sunset.</div>
+        <div class="day-tags">
+          <span class="tag">Arrival</span>
+          <span class="tag">City walk</span>
+          <span class="tag highlight">Jet lag recovery</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-sidebar">
+        <div class="day-num">3–5</div>
+        <div class="day-label">Days</div>
+        <div class="day-loc">📍 Gold Coast</div>
+      </div>
+      <div class="day-main">
+        <div class="day-title">Gold Coast — Surf Lessons & Beach Life</div>
+        <div class="day-desc">Take the train south from Brisbane to Surfers Paradise (1 hr, AUD $10). Day 3: surf lesson at Burleigh Heads with a local surf school — one of Australia's most consistent breaks. Day 4: improve your surfing, explore Currumbin Wildlife Sanctuary in the afternoon, night markets at Broadbeach. Day 5: early morning surf session, head back through Brisbane and fly to Airlie Beach.</div>
+        <div class="day-tags">
+          <span class="tag adventure">Surfing</span>
+          <span class="tag">Beach</span>
+          <span class="tag">Night markets</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-sidebar">
+        <div class="day-num">6–8</div>
+        <div class="day-label">Days</div>
+        <div class="day-loc">📍 Whitsundays</div>
+      </div>
+      <div class="day-main">
+        <div class="day-title">Whitsundays — Sailing, Islands & Whitehaven</div>
+        <div class="day-desc">Arrive Airlie Beach. Day 6: explore the Airlie Beach marina and lagoon, book a 2-night sailing trip. Day 7–8: set sail. The sailing trip visits Hill Inlet lookout (swirling white sands), snorkelling at Hayman Island and Langford Reef, and anchors at Whitehaven Beach for sunset. Back in Airlie Beach by Day 8 evening, then fly to Cairns the next morning.</div>
+        <div class="day-tags">
+          <span class="tag adventure">Sailing</span>
+          <span class="tag">Snorkelling</span>
+          <span class="tag highlight">Whitehaven Beach</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-sidebar">
+        <div class="day-num">9–12</div>
+        <div class="day-label">Days</div>
+        <div class="day-loc">📍 Cairns</div>
+      </div>
+      <div class="day-main">
+        <div class="day-title">Cairns — Great Barrier Reef Diving</div>
+        <div class="day-desc">Arrive Cairns, base yourself in the CBD near the Esplanade. Day 9: settle in, gear hire, scuba refresher dive at the Cairns dive centre if needed. Day 10–11: two full days on the outer reef with Reef Magic or Sunlover Cruises. Dive Agincourt or Flynn Reef — visibility up to 20m, coral bommies, sea turtles, reef sharks. Day 12: optional liveaboard overnight (highly recommended for certified divers — Cod Hole trip).</div>
+        <div class="day-tags">
+          <span class="tag adventure">Scuba diving</span>
+          <span class="tag highlight">Great Barrier Reef</span>
+          <span class="tag adventure">Liveaboard option</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-sidebar">
+        <div class="day-num">13–14</div>
+        <div class="day-label">Days</div>
+        <div class="day-loc">📍 Port Douglas</div>
+      </div>
+      <div class="day-main">
+        <div class="day-title">Port Douglas & Daintree — Wind Down</div>
+        <div class="day-desc">Hire a car and drive north (1 hr) to Port Douglas — a stylish small town with the best restaurant scene in Far North Queensland. Day 13: walk Four Mile Beach at sunrise, lunch on Macrossan Street, afternoon Daintree Rainforest cruise (ancient forest meets the reef). Day 14: early morning Cape Tribulation walk, drive back to Cairns, fly home in the evening.</div>
+        <div class="day-tags">
+          <span class="tag">Rainforest</span>
+          <span class="tag">Scenic drive</span>
+          <span class="tag highlight">Departure</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- STAYS -->
+<section class="stays">
+  <div class="section-label">Where to Stay</div>
+  <h2 class="section-title">Accommodation Along the Route</h2>
+  <p class="section-sub">A mix of beachside hostels and boutique stays — chosen for location and proximity to the ocean.</p>
+
+  <div class="stays-grid">
+    <div class="stay-card">
+      <div class="stay-visual">🌆</div>
+      <div class="stay-body">
+        <div class="stay-city">Brisbane & Gold Coast</div>
+        <div class="stay-name">Base Brisbane + Gold Coast Backpackers</div>
+        <div class="stay-desc">Central locations, rooftop pools, social atmosphere. Brisbane base is walking distance from South Bank. Gold Coast option in Surfers Paradise, steps from the beach.</div>
+        <span class="stay-nights">🌙 5 nights &nbsp;· &nbsp;~AUD $35–60/night</span>
+      </div>
+    </div>
+    <div class="stay-card">
+      <div class="stay-visual">⛵</div>
+      <div class="stay-body">
+        <div class="stay-city">Whitsundays</div>
+        <div class="stay-name">Airlie Beach YHA + 2-Night Sailing Trip</div>
+        <div class="stay-desc">Stay one night at Airlie Beach YHA before boarding. The sailing trip itself includes berthing accommodation below deck — basic but unforgettable. All meals included aboard.</div>
+        <span class="stay-nights">🌙 3 nights &nbsp;· &nbsp;~AUD $250 sailing all-in</span>
+      </div>
+    </div>
+    <div class="stay-card">
+      <div class="stay-visual">🐠</div>
+      <div class="stay-body">
+        <div class="stay-city">Cairns & Port Douglas</div>
+        <div class="stay-name">Gilligan's Cairns + Hibiscus Lodge Port Douglas</div>
+        <div class="stay-desc">Gilligan's is Cairns' legendary hostel with a massive pool and bar. Hibiscus Lodge in Port Douglas is a quieter boutique option — great value, lush gardens, close to Four Mile Beach.</div>
+        <span class="stay-nights">🌙 6 nights &nbsp;· &nbsp;~AUD $35–85/night</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUDGET -->
+<section class="budget">
+  <div class="section-label">Budget Breakdown</div>
+  <h2 class="section-title">Estimated Trip Cost</h2>
+  <p class="section-sub">Solo traveller, mid-range. All figures in AUD. Excludes international flights.</p>
+  <div class="budget-grid">
+    <div class="budget-card">
+      <div class="budget-icon">🛏️</div>
+      <span class="budget-amount">~$700</span>
+      <div class="budget-cat">Accommodation (14 nights)</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-icon">🛩️</div>
+      <span class="budget-amount">~$350</span>
+      <div class="budget-cat">Internal flights & transport</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-icon">🐠</div>
+      <span class="budget-amount">~$900</span>
+      <div class="budget-cat">Activities (reef trips, sailing, surf lessons)</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-icon">🍜</div>
+      <span class="budget-amount">~$700</span>
+      <div class="budget-cat">Food & drink (AUD $50/day avg)</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>🌊 Australia Coast Trip &nbsp;·&nbsp; <a href="../index.html">Home</a> &nbsp;·&nbsp; <a href="../culture/">Culture</a> &nbsp;·&nbsp; <a href="../activities/">Activities</a></p>
+</footer>
+
+</body>
+</html>

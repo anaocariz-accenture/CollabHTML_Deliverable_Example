@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Australia Coast Trip</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ocean:    #0b3d5e;
+      --teal:     #0d9488;
+      --aqua:     #22d3ee;
+      --sand:     #fef3c7;
+      --coral:    #f97316;
+      --white:    #ffffff;
+      --text:     #1e293b;
+      --muted:    #64748b;
+      --light-bg: #f0f9ff;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      background: transparent;
+    }
+
+    /* ── VIDEO BACKGROUND ── */
+    .video-bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .video-bg {
+      position: absolute;
+      top: -5%; left: -5%;
+      width: 110%; height: 110%;
+      object-fit: cover;
+      filter: blur(4px);
+    }
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 18, 30, 0.42);
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: rgba(11,61,94,0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.35);
+    }
+    nav .logo {
+      color: var(--aqua);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    nav ul a:hover, nav ul a.active { color: var(--aqua); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 5rem 6rem;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg,
+          rgba(11,61,94,0.6) 0%,
+          rgba(13,90,122,0.5) 30%,
+          rgba(13,148,136,0.4) 65%,
+          rgba(34,211,238,0.25) 100%);
+      z-index: 0;
+    }
+    /* animated water rings */
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -120px; right: -120px;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,211,238,.18) 0%, transparent 70%);
+      z-index: 0;
+      animation: pulse 6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: .7; }
+      50%      { transform: scale(1.12); opacity: 1; }
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,.15);
+      color: var(--aqua);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .35rem .85rem;
+      border-radius: 99px;
+      border: 1px solid rgba(34,211,238,.35);
+      margin-bottom: 1.4rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      color: var(--white);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 span { color: var(--aqua); }
+    .hero p {
+      font-size: 1.15rem;
+      color: rgba(255,255,255,.8);
+      line-height: 1.7;
+      margin-bottom: 2.4rem;
+      max-width: 540px;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      background: var(--coral);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: .85rem 2rem;
+      border-radius: 99px;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(249,115,22,.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(249,115,22,.5);
+    }
+
+    /* trip stats strip */
+    .stats {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(11,61,94,.75);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: center;
+      gap: 4rem;
+      padding: 1.4rem 2rem;
+      z-index: 1;
+      border-top: 1px solid rgba(34,211,238,.2);
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--aqua);
+      display: block;
+    }
+    .stat-label {
+      font-size: .78rem;
+      color: rgba(255,255,255,.6);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 5rem 6rem; }
+    .section-label {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: .7rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 800;
+      color: var(--ocean);
+      margin-bottom: 1rem;
+      line-height: 1.15;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.7;
+    }
+
+    /* ── ABOUT TRIP ── */
+    .about { background: rgba(240,249,255,0.88); backdrop-filter: blur(4px); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 3rem;
+    }
+    .about-visual {
+      border-radius: 20px;
+      overflow: hidden;
+      height: 340px;
+      background: linear-gradient(135deg, #0d9488, #22d3ee, #0b3d5e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8rem;
+      box-shadow: 0 20px 50px rgba(13,148,136,.3);
+    }
+    .highlight-list { list-style: none; margin-top: 1.8rem; display: flex; flex-direction: column; gap: .9rem; }
+    .highlight-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      font-size: .98rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .highlight-list li::before {
+      content: '✦';
+      color: var(--teal);
+      font-size: .85rem;
+      margin-top: .15rem;
+      flex-shrink: 0;
+    }
+
+    /* ── PAGES GRID ── */
+    .pages { background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); }
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .page-card {
+      background: var(--white);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 2.2rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .page-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(13,148,136,.18);
+      border-color: var(--teal);
+    }
+    .card-icon {
+      font-size: 2.4rem;
+      width: 60px; height: 60px;
+      background: var(--light-bg);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-file {
+      font-family: 'Courier New', monospace;
+      font-size: .75rem;
+      background: #ede9fe;
+      color: #6d28d9;
+      padding: .25rem .65rem;
+      border-radius: 6px;
+      display: inline-block;
+      width: fit-content;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ocean);
+    }
+    .card-desc {
+      font-size: .92rem;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+    .card-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      color: var(--teal);
+      font-size: .88rem;
+      font-weight: 600;
+    }
+
+    /* ── ITINERARY TEASER ── */
+    .teaser { background: rgba(11,61,94,0.88); backdrop-filter: blur(4px); }
+    .teaser .section-label { color: var(--aqua); }
+    .teaser .section-title { color: var(--white); }
+    .teaser .section-sub { color: rgba(255,255,255,.65); }
+    .timeline {
+      margin-top: 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 700px;
+    }
+    .tl-item {
+      display: flex;
+      gap: 1.5rem;
+      position: relative;
+    }
+    .tl-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 19px; top: 40px;
+      width: 2px; height: calc(100% - 16px);
+      background: rgba(34,211,238,.25);
+    }
+    .tl-dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(34,211,238,.15);
+      border: 2px solid var(--aqua);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .tl-content { padding: .4rem 0 2.5rem; }
+    .tl-day {
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--aqua);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: .25rem;
+    }
+    .tl-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: .3rem;
+    }
+    .tl-desc {
+      font-size: .88rem;
+      color: rgba(255,255,255,.55);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: rgba(10,22,40,0.92);
+      color: rgba(255,255,255,.5);
+      text-align: center;
+      padding: 2rem;
+      font-size: .82rem;
+    }
+    footer a { color: var(--aqua); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      section { padding: 3.5rem 2rem; }
+      .hero { padding: 4rem 2rem; }
+      .about-grid { grid-template-columns: 1fr; }
+      .pages-grid { grid-template-columns: 1fr; }
+      .stats { gap: 2rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="video-bg-wrap">
+  <video class="video-bg" autoplay muted loop playsinline>
+    <source src="assets/background.mp4" type="video/mp4">
+  </video>
+  <div class="video-overlay"></div>
+</div>
+
+<nav>
+  <a class="logo" href="index.html">🌊 AUS COAST</a>
+  <ul>
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="itinerary/">Itinerary</a></li>
+    <li><a href="culture/">Culture</a></li>
+    <li><a href="activities/">Activities</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-eyebrow">🇦🇺 Queensland, Australia</span>
+    <h1>Chase the <span>Reef.</span><br>Ride the <span>Wave.</span></h1>
+    <p>Two weeks exploring Australia's spectacular east coast — from the coral gardens of the Great Barrier Reef to the legendary breaks of the Gold Coast.</p>
+    <a href="itinerary/" class="hero-cta">Plan the Trip →</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num">14</span>
+      <span class="stat-label">Days</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Destinations</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">2,300km</span>
+      <span class="stat-label">Coastline</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">1,500+</span>
+      <span class="stat-label">Reef Species</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about">
+  <div class="section-label">The Trip</div>
+  <h2 class="section-title">Sun, sea, and something unforgettable.</h2>
+  <p class="section-sub">A solo adventure up Queensland's coast — built around two bucket-list experiences and every coastal gem in between.</p>
+
+  <div class="about-grid">
+    <div class="about-visual">🐠</div>
+    <div>
+      <p style="font-size:1rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem;">
+        This trip runs from <strong>Brisbane</strong> up to <strong>Cairns</strong>, taking in the Whitsundays, the Great Barrier Reef, and the surf beaches of the Gold Coast. It's designed to balance adventure with relaxation — mornings in the ocean, afternoons exploring coastal culture.
+      </p>
+      <ul class="highlight-list">
+        <li>Snorkel and dive the Great Barrier Reef at Cairns — one of the Seven Natural Wonders of the World</li>
+        <li>Surf the iconic breaks at Surfers Paradise and Burleigh Heads on the Gold Coast</li>
+        <li>Island-hop the Whitsundays by catamaran, including Whitehaven Beach</li>
+        <li>Experience Queensland's Indigenous culture and stunning rainforest hinterland</li>
+        <li>Stay at handpicked beachside accommodation from Airlie Beach to Port Douglas</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PAGES -->
+<section class="pages">
+  <div class="section-label">Explore the Site</div>
+  <h2 class="section-title">Everything you need to plan it.</h2>
+  <p class="section-sub">Each section covers a different part of the trip — dig into whichever matters most to you right now.</p>
+
+  <div class="pages-grid">
+    <a class="page-card" href="itinerary/">
+      <div class="card-icon">✈️</div>
+      <span class="card-file">itinerary/index.html</span>
+      <div class="card-title">Getting There</div>
+      <p class="card-desc">Day-by-day itinerary, flights from London, internal transfers, and where to stay at each stop along the coast.</p>
+      <span class="card-arrow">View itinerary →</span>
+    </a>
+    <a class="page-card" href="culture/">
+      <div class="card-icon">🏛️</div>
+      <span class="card-file">culture/index.html</span>
+      <div class="card-title">What to See</div>
+      <p class="card-desc">The cultural highlights — Indigenous heritage, coastal towns, the Daintree Rainforest, and Queensland's unique character.</p>
+      <span class="card-arrow">Explore culture →</span>
+    </a>
+    <a class="page-card" href="activities/">
+      <div class="card-icon">🎒</div>
+      <span class="card-file">activities/index.html</span>
+      <div class="card-title">What to Do</div>
+      <p class="card-desc">Coral reef diving, surfing lessons, catamaran sailing, sea kayaking, and every adventure the Queensland coast has to offer.</p>
+      <span class="card-arrow">See activities →</span>
+    </a>
+  </div>
+</section>
+
+<!-- TEASER TIMELINE -->
+<section class="teaser">
+  <div class="section-label">At a Glance</div>
+  <h2 class="section-title">14 days. One epic coast.</h2>
+  <p class="section-sub">Here's the big picture — full details in the <a href="itinerary/" style="color:var(--aqua)">itinerary page</a>.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">🛫</div>
+      <div class="tl-content">
+        <div class="tl-day">Days 1–2</div>
+        <div class="tl-title">Fly in — Brisbane</div>
+        <div class="tl-desc">Arrive Brisbane, shake off the jet lag on South Bank's city beach, explore the buzzing riverside precinct.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🏄</div>
+      <div class="tl-content">
+        <div class="tl-day">Days 3–5</div>
+        <div class="tl-title">Gold Coast — Surf & Sun</div>
+        <div class="tl-desc">Learn (or improve) your surfing at Burleigh Heads and Surfers Paradise. Coastal walks, night markets, beach bars.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">⛵</div>
+      <div class="tl-content">
+        <div class="tl-day">Days 6–8</div>
+        <div class="tl-title">Whitsundays — Islands & Sailing</div>
+        <div class="tl-desc">Fly to Airlie Beach. Join a 2-night sailing trip through 74 islands including the impossibly white Whitehaven Beach.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🐠</div>
+      <div class="tl-content">
+        <div class="tl-day">Days 9–12</div>
+        <div class="tl-title">Cairns — Great Barrier Reef</div>
+        <div class="tl-desc">Fly to Cairns. Two full days diving and snorkelling the outer reef. Optional liveaboard for certified divers.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">🌿</div>
+      <div class="tl-content">
+        <div class="tl-day">Days 13–14</div>
+        <div class="tl-title">Port Douglas & Daintree — Wind Down</div>
+        <div class="tl-desc">Drive north to Port Douglas. Walk the Daintree Rainforest where the reef meets the jungle. Fly home from Cairns.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>🌊 Australia Coast Trip &nbsp;·&nbsp; <a href="itinerary/">Itinerary</a> &nbsp;·&nbsp; <a href="culture/">Culture</a> &nbsp;·&nbsp; <a href="activities/">Activities</a></p>
+  <p style="margin-top:.5rem">Built for the collaborative HTML challenge.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activities — Australia Coast Trip</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ocean:  #0b3d5e;
+      --teal:   #0d9488;
+      --aqua:   #22d3ee;
+      --sand:   #fef3c7;
+      --coral:  #f97316;
+      --white:  #ffffff;
+      --text:   #1e293b;
+      --muted:  #64748b;
+      --light:  #f0f9ff;
+      --green:  #059669;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: transparent; }
+
+    /* ── VIDEO BACKGROUND ── */
+    .video-bg-wrap { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+    .video-bg { position: absolute; top: -5%; left: -5%; width: 110%; height: 110%; object-fit: cover; filter: blur(4px); }
+    .video-overlay { position: absolute; inset: 0; background: rgba(6,18,30,0.42); }
+
+    nav {
+      background: rgba(11,61,94,0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 64px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.35);
+    }
+    nav .logo { color: var(--aqua); font-size: 1.15rem; font-weight: 700; letter-spacing: .04em; text-decoration: none; }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { color: #cbd5e1; text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; }
+    nav ul a:hover, nav ul a.active { color: var(--aqua); }
+
+    /* HERO */
+    .page-hero {
+      background: linear-gradient(135deg, rgba(11,61,94,0.6) 0%, rgba(13,148,136,0.45) 55%, rgba(34,211,238,0.3) 100%);
+      backdrop-filter: blur(2px);
+      padding: 5rem 6rem 4rem; position: relative; overflow: hidden;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(34,211,238,.2) 0%, transparent 60%);
+    }
+    .page-hero::after {
+      content: '🎒';
+      position: absolute; right: 6rem; top: 50%; transform: translateY(-50%);
+      font-size: 9rem; opacity: .12;
+    }
+    .breadcrumb { font-size: .8rem; color: rgba(255,255,255,.5); margin-bottom: 1rem; position: relative; }
+    .breadcrumb a { color: var(--aqua); text-decoration: none; }
+    .page-hero h1 { font-size: clamp(2.2rem,4vw,3.5rem); color: var(--white); font-weight: 800; margin-bottom: .8rem; position: relative; }
+    .page-hero p { font-size: 1.05rem; color: rgba(255,255,255,.75); max-width: 580px; line-height: 1.7; position: relative; }
+
+    /* ACTIVITY PILLS */
+    .activity-pills {
+      display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 2rem; position: relative;
+    }
+    .pill {
+      background: rgba(255,255,255,.15); color: var(--white);
+      border: 1px solid rgba(255,255,255,.3); border-radius: 99px;
+      padding: .35rem 1rem; font-size: .82rem; font-weight: 600;
+    }
+
+    section { padding: 4.5rem 6rem; }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: .7rem; }
+    .section-title { font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; color: var(--ocean); margin-bottom: 1rem; }
+    .section-sub { font-size: 1rem; color: var(--muted); max-width: 640px; line-height: 1.7; margin-bottom: 2.5rem; }
+
+    /* HERO ACTIVITIES — DIVING */
+    .diving { background: rgba(11,61,94,0.88); backdrop-filter: blur(4px); }
+    .diving .section-label { color: var(--aqua); }
+    .diving .section-title { color: var(--white); }
+    .diving .section-sub { color: rgba(255,255,255,.65); }
+    .diving-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+
+    .dive-visual {
+      border-radius: 24px; height: 420px;
+      background: linear-gradient(180deg, #0c4a6e 0%, #0d9488 50%, #22d3ee 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1rem; position: relative; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,.4);
+    }
+    .dive-visual::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 70%, rgba(34,211,238,.25) 0%, transparent 50%);
+    }
+    .dive-emoji { font-size: 7rem; position: relative; }
+    .dive-label {
+      font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(255,255,255,.6); position: relative;
+    }
+
+    .dive-details { display: flex; flex-direction: column; gap: 1.8rem; }
+    .dive-block h3 { font-size: 1.2rem; font-weight: 700; color: var(--white); margin-bottom: .6rem; display: flex; align-items: center; gap: .5rem; }
+    .dive-block p { font-size: .92rem; color: rgba(255,255,255,.6); line-height: 1.7; }
+    .dive-specs {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 1rem;
+    }
+    .spec {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(34,211,238,.2);
+      border-radius: 12px; padding: 1rem; text-align: center;
+    }
+    .spec-val { font-size: 1.3rem; font-weight: 800; color: var(--aqua); display: block; }
+    .spec-key { font-size: .7rem; color: rgba(255,255,255,.45); text-transform: uppercase; letter-spacing: .08em; }
+
+    .operator-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+    .operator-list li {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,.06); border-radius: 10px;
+      padding: .7rem 1rem; font-size: .88rem; color: rgba(255,255,255,.75);
+    }
+    .op-price { color: var(--aqua); font-weight: 700; font-size: .85rem; }
+
+    .cert-box {
+      background: rgba(34,211,238,.1); border: 1px solid rgba(34,211,238,.3);
+      border-radius: 14px; padding: 1.2rem 1.4rem; margin-top: 1.5rem;
+    }
+    .cert-box p { font-size: .88rem; color: rgba(255,255,255,.7); line-height: 1.65; }
+    .cert-box strong { color: var(--aqua); }
+
+    /* SURFING */
+    .surfing { background: rgba(255,247,237,0.9); backdrop-filter: blur(4px); }
+    .surf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    .surf-visual {
+      border-radius: 24px; height: 420px;
+      background: linear-gradient(160deg, #f97316 0%, #fbbf24 50%, #fef3c7 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 7rem; box-shadow: 0 20px 50px rgba(249,115,22,.25);
+    }
+    .surf-details { display: flex; flex-direction: column; gap: 1.8rem; }
+    .surf-block h3 { font-size: 1.2rem; font-weight: 700; color: var(--ocean); margin-bottom: .6rem; }
+    .surf-block p { font-size: .92rem; color: var(--muted); line-height: 1.7; }
+
+    .break-cards { display: flex; flex-direction: column; gap: .8rem; margin-top: 1rem; }
+    .break-card {
+      background: var(--white); border: 1.5px solid #fed7aa; border-radius: 14px;
+      padding: 1.1rem 1.4rem; display: flex; align-items: center; gap: 1.2rem;
+    }
+    .break-icon { font-size: 1.8rem; width: 48px; text-align: center; flex-shrink: 0; }
+    .break-name { font-size: .95rem; font-weight: 700; color: var(--ocean); margin-bottom: .2rem; }
+    .break-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+    .break-level {
+      margin-left: auto; font-size: .72rem; font-weight: 700; padding: .25rem .7rem;
+      border-radius: 99px; white-space: nowrap; flex-shrink: 0;
+    }
+    .level-beg { background: #dcfce7; color: #166534; }
+    .level-int { background: #fef9c3; color: #713f12; }
+    .level-adv { background: #fee2e2; color: #991b1b; }
+
+    .school-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+    .school-list li {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;
+      padding: .7rem 1rem; font-size: .88rem; color: var(--text);
+    }
+    .school-price { color: var(--coral); font-weight: 700; font-size: .85rem; }
+
+    /* OTHERS */
+    .more { background: rgba(240,249,255,0.88); backdrop-filter: blur(4px); }
+    .more-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .more-card {
+      background: var(--white); border-radius: 18px; border: 1.5px solid #e2e8f0;
+      overflow: hidden; transition: transform .25s, box-shadow .25s;
+    }
+    .more-card:hover { transform: translateY(-5px); box-shadow: 0 14px 35px rgba(13,148,136,.14); }
+    .mc-visual {
+      height: 140px; display: flex; align-items: center; justify-content: center; font-size: 4rem;
+    }
+    .mc-visual.c1 { background: linear-gradient(135deg, #0c4a6e, #22d3ee); }
+    .mc-visual.c2 { background: linear-gradient(135deg, #065f46, #34d399); }
+    .mc-visual.c3 { background: linear-gradient(135deg, #4c1d95, #818cf8); }
+    .mc-visual.c4 { background: linear-gradient(135deg, #7f1d1d, #f97316); }
+    .mc-visual.c5 { background: linear-gradient(135deg, #1e3a5f, #0d9488); }
+    .mc-visual.c6 { background: linear-gradient(135deg, #78350f, #fbbf24); }
+    .mc-body { padding: 1.4rem; }
+    .mc-loc { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--teal); margin-bottom: .35rem; }
+    .mc-title { font-size: 1rem; font-weight: 700; color: var(--ocean); margin-bottom: .5rem; }
+    .mc-desc { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+    .mc-cost { font-size: .78rem; font-weight: 600; color: var(--coral); margin-top: .7rem; }
+
+    /* PLANNER */
+    .planner { background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); }
+    .planner-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .planner-table th {
+      background: var(--ocean); color: var(--white); text-align: left;
+      padding: 1rem 1.4rem; font-size: .82rem; font-weight: 700; letter-spacing: .06em;
+    }
+    .planner-table th:first-child { border-radius: 12px 0 0 0; }
+    .planner-table th:last-child { border-radius: 0 12px 0 0; }
+    .planner-table td { padding: 1rem 1.4rem; font-size: .9rem; border-bottom: 1px solid #f1f5f9; }
+    .planner-table tr:hover td { background: var(--light); }
+    .planner-table tr:last-child td { border-bottom: none; }
+    .planner-table td:first-child { font-weight: 700; color: var(--ocean); }
+    .diff-badge {
+      display: inline-block; font-size: .72rem; font-weight: 700; padding: .2rem .65rem;
+      border-radius: 99px;
+    }
+    .diff-easy { background: #dcfce7; color: #166534; }
+    .diff-mod  { background: #fef9c3; color: #713f12; }
+    .diff-hard { background: #fee2e2; color: #991b1b; }
+    .book-tag {
+      font-size: .75rem; color: var(--teal); font-weight: 600;
+    }
+
+    footer {
+      background: rgba(10,22,40,0.92); color: rgba(255,255,255,.5);
+      text-align: center; padding: 2rem; font-size: .82rem;
+    }
+    footer a { color: var(--aqua); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      section { padding: 3rem 1.5rem; }
+      .page-hero { padding: 3.5rem 1.5rem 3rem; }
+      .diving-grid, .surf-grid { grid-template-columns: 1fr; }
+      .more-grid { grid-template-columns: 1fr; }
+      .dive-specs { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="video-bg-wrap">
+  <video class="video-bg" autoplay muted loop playsinline>
+    <source src="../assets/background.mp4" type="video/mp4">
+  </video>
+  <div class="video-overlay"></div>
+</div>
+
+<nav>
+  <a class="logo" href="../index.html">🌊 AUS COAST</a>
+  <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../itinerary/">Itinerary</a></li>
+    <li><a href="../culture/">Culture</a></li>
+    <li><a href="../activities/" class="active">Activities</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="breadcrumb"><a href="../index.html">Home</a> / Activities</div>
+  <h1>What to Do</h1>
+  <p>Two bucket-list activities anchor the trip — reef diving and surfing — plus sailing, sea kayaking, rainforest walks, and more. Here's everything you need to book and prepare.</p>
+  <div class="activity-pills">
+    <span class="pill">🤿 Coral Reef Diving</span>
+    <span class="pill">🏄 Surfing</span>
+    <span class="pill">⛵ Sailing</span>
+    <span class="pill">🚣 Sea Kayaking</span>
+    <span class="pill">🌿 Rainforest Walks</span>
+    <span class="pill">🐢 Snorkelling</span>
+  </div>
+</div>
+
+<!-- DIVING -->
+<section class="diving">
+  <div class="section-label">Main Event #1</div>
+  <h2 class="section-title">Coral Reef Diving — Great Barrier Reef</h2>
+  <p class="section-sub">One of the world's great dive destinations. Crystal-clear water, world-class coral, and marine life you won't find anywhere else.</p>
+
+  <div class="diving-grid">
+    <div>
+      <div class="dive-visual">
+        <div class="dive-emoji">🤿</div>
+        <div class="dive-label">Great Barrier Reef · Cairns</div>
+      </div>
+      <div class="dive-specs" style="margin-top:1.5rem">
+        <div class="spec"><span class="spec-val">18–25m</span><span class="spec-key">Visibility</span></div>
+        <div class="spec"><span class="spec-val">24–27°C</span><span class="spec-key">Water Temp</span></div>
+        <div class="spec"><span class="spec-val">1,500+</span><span class="spec-key">Fish Species</span></div>
+      </div>
+    </div>
+
+    <div class="dive-details">
+      <div class="dive-block">
+        <h3>🗺️ Where to Dive</h3>
+        <p>The outer reef platforms off Cairns offer some of the best diving in the world. Top sites include <strong>Agincourt Reef</strong> (ribbons of coral with bommies teeming with life), <strong>Flynn Reef</strong> (wall dives and swim-throughs), and the remote <strong>Cod Hole</strong> on Ribbon Reef No. 10 — famous for its massive potato cod that feed from your hand.</p>
+      </div>
+
+      <div class="dive-block">
+        <h3>🚢 Dive Operators</h3>
+        <ul class="operator-list">
+          <li>Reef Magic Cruises — day trip to Moore Reef <span class="op-price">~AUD $230</span></li>
+          <li>Sunlover Reef Cruises — Fitzroy Island + reef <span class="op-price">~AUD $210</span></li>
+          <li>Mike Ball Dive Expeditions — 3-day liveaboard <span class="op-price">~AUD $1,200</span></li>
+          <li>Tusa Dive — small group, outer reef specialist <span class="op-price">~AUD $260</span></li>
+        </ul>
+      </div>
+
+      <div class="dive-block">
+        <h3>🐠 What You'll See</h3>
+        <p>Coral gardens, giant clams, sea turtles, reef sharks (harmless whitetips and blacktips), barracuda, humphead maori wrasse, schools of fusiliers, lionfish, and — if you're lucky — manta rays and whale sharks on the outer passages.</p>
+      </div>
+
+      <div class="cert-box">
+        <p><strong>Not yet certified?</strong> Most day-trip operators offer a 1-hour introductory dive with no licence required — fully supervised, completely safe, genuinely incredible. If you want the full experience, consider doing your PADI Open Water course before the trip (or in Cairns — it takes 3 days and costs ~AUD $500). A PADI Advanced licence unlocks deeper sites and the liveaboard options.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SURFING -->
+<section class="surfing">
+  <div class="section-label">Main Event #2</div>
+  <h2 class="section-title">Surfing — Gold Coast Breaks</h2>
+  <p class="section-sub">The Gold Coast is home to some of Australia's most iconic surf beaches — from mellow learner breaks to powerful barrels.</p>
+
+  <div class="surf-grid">
+    <div>
+      <div class="surf-visual">🏄</div>
+    </div>
+
+    <div class="surf-details">
+      <div class="surf-block">
+        <h3>🌊 The Breaks</h3>
+        <div class="break-cards">
+          <div class="break-card">
+            <div class="break-icon">🏖️</div>
+            <div>
+              <div class="break-name">Surfers Paradise Beach</div>
+              <div class="break-desc">Long beach breaks with consistent, forgiving waves. Crowded but perfect for beginners — wide open beach, lifeguards on duty.</div>
+            </div>
+            <span class="break-level level-beg">Beginner</span>
+          </div>
+          <div class="break-card">
+            <div class="break-icon">🤙</div>
+            <div>
+              <div class="break-name">Burleigh Heads</div>
+              <div class="break-desc">A stunning point break wrapping around the national park headland. One of Australia's most photogenic surf spots — powerful, hollow, and very consistent.</div>
+            </div>
+            <span class="break-level level-int">Intermediate</span>
+          </div>
+          <div class="break-card">
+            <div class="break-icon">💪</div>
+            <div>
+              <div class="break-name">Snapper Rocks / Superbank</div>
+              <div class="break-desc">The Superbank is one of the longest sand-bottom point breaks on Earth. Rode by pros during competitions. Not for beginners — long barrels, fast and powerful.</div>
+            </div>
+            <span class="break-level level-adv">Advanced</span>
+          </div>
+          <div class="break-card">
+            <div class="break-icon">🌅</div>
+            <div>
+              <div class="break-name">Currumbin Alley</div>
+              <div class="break-desc">A sheltered river mouth with gentle, long waves. A local favourite for longboarders and anyone looking for a mellow session. Easy to get to.</div>
+            </div>
+            <span class="break-level level-beg">Beginner</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="surf-block">
+        <h3>🏫 Surf Schools</h3>
+        <ul class="school-list">
+          <li>Cheyne Horan School of Surf — Surfers Paradise <span class="school-price">~AUD $65 / 2hr lesson</span></li>
+          <li>Go Ride a Wave — multiple Gold Coast locations <span class="school-price">~AUD $55 / 1.5hr lesson</span></li>
+          <li>Walkin' on Water Surf School — Burleigh <span class="school-price">~AUD $75 / 2hr lesson</span></li>
+        </ul>
+      </div>
+
+      <div class="surf-block">
+        <h3>🛒 Board Hire</h3>
+        <p>If you want to surf beyond your lesson, hire a board daily from any surf shop along the Gold Coast Highway. Foam longboard ~AUD $25/day, shortboard ~AUD $30/day. Wetsuits not required in summer — the water is 24°C.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MORE ACTIVITIES -->
+<section class="more">
+  <div class="section-label">While You're There</div>
+  <h2 class="section-title">More Things to Do</h2>
+  <p class="section-sub">Six more experiences worth building into the itinerary — each one earns its place.</p>
+
+  <div class="more-grid">
+    <div class="more-card">
+      <div class="mc-visual c1">⛵</div>
+      <div class="mc-body">
+        <div class="mc-loc">Whitsundays</div>
+        <div class="mc-title">Sailing the Whitsundays</div>
+        <div class="mc-desc">A 2-night sailing trip through 74 islands, anchoring at Whitehaven Beach and snorkelling the fringing reefs. The best way to see the islands.</div>
+        <div class="mc-cost">~AUD $350–500 · book ahead in peak season</div>
+      </div>
+    </div>
+    <div class="more-card">
+      <div class="mc-visual c2">🚣</div>
+      <div class="mc-body">
+        <div class="mc-loc">Cairns</div>
+        <div class="mc-title">Sea Kayaking — Green Island</div>
+        <div class="mc-desc">Paddle out to Green Island from Cairns, or rent a kayak on the island itself to explore the reef fringing the shore at surface level. Perfect for a calmer reef day.</div>
+        <div class="mc-cost">~AUD $80 guided half-day · kayak hire ~AUD $30/hr</div>
+      </div>
+    </div>
+    <div class="more-card">
+      <div class="mc-visual c3">🌿</div>
+      <div class="mc-body">
+        <div class="mc-loc">Port Douglas / Daintree</div>
+        <div class="mc-title">Daintree Rainforest Walk</div>
+        <div class="mc-desc">Walk the boardwalk trails at Cape Tribulation — where ancient rainforest meets the Coral Sea. Join a guided nightwalk to spot tree kangaroos, cassowaries, and bioluminescent fungi.</div>
+        <div class="mc-cost">Free self-guided · ~AUD $55 guided night tour</div>
+      </div>
+    </div>
+    <div class="more-card">
+      <div class="mc-visual c4">🦘</div>
+      <div class="mc-body">
+        <div class="mc-loc">Gold Coast</div>
+        <div class="mc-title">Currumbin Wildlife Sanctuary</div>
+        <div class="mc-desc">Hold a koala, handfeed wild rainbow lorikeets at their famous daily feeding, and walk with kangaroos. One of Australia's best wildlife parks — worth a half-day.</div>
+        <div class="mc-cost">~AUD $59 entry · lorikeet feeding 8am & 4pm</div>
+      </div>
+    </div>
+    <div class="more-card">
+      <div class="mc-visual c5">🚤</div>
+      <div class="mc-body">
+        <div class="mc-loc">Cairns surrounds</div>
+        <div class="mc-title">White Water Rafting — Tully River</div>
+        <div class="mc-desc">The Tully River is one of Australia's best white water rafting experiences. Grade III–IV rapids through a spectacular gorge 1.5 hours from Cairns. Full day, all gear included.</div>
+        <div class="mc-cost">~AUD $195 full day with Raging Thunder</div>
+      </div>
+    </div>
+    <div class="more-card">
+      <div class="mc-visual c6">🌅</div>
+      <div class="mc-body">
+        <div class="mc-loc">Whitsundays</div>
+        <div class="mc-title">Hill Inlet Lookout Sunrise</div>
+        <div class="mc-desc">Wake up before the other sailing boats and hike the 10-minute trail to the Hill Inlet lookout at sunrise. The swirling silica and the light — you'll need the whole memory card.</div>
+        <div class="mc-cost">Free · included in Whitehaven sailing trip</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTIVITY PLANNER TABLE -->
+<section class="planner">
+  <div class="section-label">Quick Reference</div>
+  <h2 class="section-title">Activity Planner</h2>
+  <p class="section-sub">All activities at a glance — sorted by destination, with cost and booking notes.</p>
+
+  <table class="planner-table">
+    <thead>
+      <tr>
+        <th>Activity</th>
+        <th>Location</th>
+        <th>Difficulty</th>
+        <th>Cost (AUD)</th>
+        <th>Booking</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Surf lesson (2hr)</td>
+        <td>Gold Coast</td>
+        <td><span class="diff-badge diff-easy">Beginner-friendly</span></td>
+        <td>$55–75</td>
+        <td class="book-tag">Book same day or online</td>
+      </tr>
+      <tr>
+        <td>Daily board hire</td>
+        <td>Gold Coast</td>
+        <td><span class="diff-badge diff-easy">All levels</span></td>
+        <td>$25–30/day</td>
+        <td class="book-tag">Walk-in</td>
+      </tr>
+      <tr>
+        <td>2-night sailing trip</td>
+        <td>Whitsundays</td>
+        <td><span class="diff-badge diff-easy">No experience needed</span></td>
+        <td>$350–500</td>
+        <td class="book-tag">⚠️ Book 4–6 weeks ahead</td>
+      </tr>
+      <tr>
+        <td>Snorkelling at Whitehaven</td>
+        <td>Whitsundays</td>
+        <td><span class="diff-badge diff-easy">All levels</span></td>
+        <td>Included in sailing</td>
+        <td class="book-tag">Included in sailing trip</td>
+      </tr>
+      <tr>
+        <td>Intro reef dive (no cert)</td>
+        <td>Cairns</td>
+        <td><span class="diff-badge diff-easy">Beginner-friendly</span></td>
+        <td>$230–260</td>
+        <td class="book-tag">Book 1–2 weeks ahead</td>
+      </tr>
+      <tr>
+        <td>Certified reef diving (2 days)</td>
+        <td>Cairns</td>
+        <td><span class="diff-badge diff-mod">Open Water cert req.</span></td>
+        <td>$230–260/day</td>
+        <td class="book-tag">Book 1–2 weeks ahead</td>
+      </tr>
+      <tr>
+        <td>Liveaboard — Cod Hole</td>
+        <td>Cairns · Ribbon Reef</td>
+        <td><span class="diff-badge diff-hard">Advanced diver</span></td>
+        <td>~$1,200 (3 days)</td>
+        <td class="book-tag">⚠️ Book 6–8 weeks ahead</td>
+      </tr>
+      <tr>
+        <td>Sea kayak — Green Island</td>
+        <td>Cairns</td>
+        <td><span class="diff-badge diff-easy">Beginner-friendly</span></td>
+        <td>$30–80</td>
+        <td class="book-tag">Walk-in or day-before</td>
+      </tr>
+      <tr>
+        <td>White water rafting — Tully</td>
+        <td>Cairns / Mission Beach</td>
+        <td><span class="diff-badge diff-mod">Moderate</span></td>
+        <td>~$195</td>
+        <td class="book-tag">Book 1 week ahead</td>
+      </tr>
+      <tr>
+        <td>Daintree night tour</td>
+        <td>Port Douglas</td>
+        <td><span class="diff-badge diff-easy">All levels</span></td>
+        <td>~$55</td>
+        <td class="book-tag">Book 1–2 days ahead</td>
+      </tr>
+      <tr>
+        <td>Currumbin Wildlife Sanctuary</td>
+        <td>Gold Coast</td>
+        <td><span class="diff-badge diff-easy">All levels</span></td>
+        <td>~$59</td>
+        <td class="book-tag">Walk-in or online</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <p>🌊 Australia Coast Trip &nbsp;·&nbsp; <a href="../index.html">Home</a> &nbsp;·&nbsp; <a href="../itinerary/">Itinerary</a> &nbsp;·&nbsp; <a href="../culture/">Culture</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Culture — Australia Coast Trip</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ocean:  #0b3d5e;
+      --teal:   #0d9488;
+      --aqua:   #22d3ee;
+      --sand:   #fef3c7;
+      --coral:  #f97316;
+      --white:  #ffffff;
+      --text:   #1e293b;
+      --muted:  #64748b;
+      --light:  #f0f9ff;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: transparent; }
+
+    /* ── VIDEO BACKGROUND ── */
+    .video-bg-wrap { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+    .video-bg { position: absolute; top: -5%; left: -5%; width: 110%; height: 110%; object-fit: cover; filter: blur(4px); }
+    .video-overlay { position: absolute; inset: 0; background: rgba(6,18,30,0.42); }
+
+    nav {
+      background: rgba(11,61,94,0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 64px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.35);
+    }
+    nav .logo { color: var(--aqua); font-size: 1.15rem; font-weight: 700; letter-spacing: .04em; text-decoration: none; }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { color: #cbd5e1; text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; }
+    nav ul a:hover, nav ul a.active { color: var(--aqua); }
+
+    .page-hero {
+      background: linear-gradient(135deg, rgba(26,26,46,0.65) 0%, rgba(22,33,62,0.55) 40%, rgba(15,52,96,0.5) 70%, rgba(13,148,136,0.4) 100%);
+      backdrop-filter: blur(2px);
+      padding: 5rem 6rem 4rem; position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: '🏛️';
+      position: absolute; right: 6rem; top: 50%; transform: translateY(-50%);
+      font-size: 9rem; opacity: .12;
+    }
+    .breadcrumb { font-size: .8rem; color: rgba(255,255,255,.5); margin-bottom: 1rem; }
+    .breadcrumb a { color: var(--aqua); text-decoration: none; }
+    .page-hero h1 { font-size: clamp(2.2rem,4vw,3.5rem); color: var(--white); font-weight: 800; margin-bottom: .8rem; }
+    .page-hero p { font-size: 1.05rem; color: rgba(255,255,255,.7); max-width: 580px; line-height: 1.7; }
+
+    section { padding: 4.5rem 6rem; }
+    .section-label { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: .7rem; }
+    .section-title { font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; color: var(--ocean); margin-bottom: 1rem; }
+    .section-sub { font-size: 1rem; color: var(--muted); max-width: 640px; line-height: 1.7; margin-bottom: 2.5rem; }
+
+    /* HIGHLIGHT CARDS */
+    .highlights { background: rgba(240,249,255,0.88); backdrop-filter: blur(4px); }
+    .highlights-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem;
+    }
+    .highlight-card {
+      background: var(--white); border-radius: 20px; overflow: hidden;
+      border: 1.5px solid #e2e8f0;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .highlight-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(13,148,136,.15); }
+    .hc-visual {
+      height: 160px; display: flex; align-items: center; justify-content: center; font-size: 4.5rem;
+    }
+    .hc-visual.v1 { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .hc-visual.v2 { background: linear-gradient(135deg, #065f46, #059669); }
+    .hc-visual.v3 { background: linear-gradient(135deg, #b45309, #d97706); }
+    .hc-visual.v4 { background: linear-gradient(135deg, #0b3d5e, #0d9488); }
+    .hc-visual.v5 { background: linear-gradient(135deg, #be185d, #f97316); }
+    .hc-visual.v6 { background: linear-gradient(135deg, #1e40af, #22d3ee); }
+    .hc-body { padding: 1.5rem; }
+    .hc-location { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin-bottom: .4rem; }
+    .hc-title { font-size: 1.1rem; font-weight: 700; color: var(--ocean); margin-bottom: .6rem; }
+    .hc-desc { font-size: .88rem; color: var(--muted); line-height: 1.65; }
+    .hc-badge {
+      display: inline-block; margin-top: .9rem;
+      font-size: .72rem; font-weight: 700; padding: .25rem .7rem; border-radius: 99px;
+      background: var(--light); color: var(--teal); border: 1px solid #bae6fd;
+    }
+
+    /* INDIGENOUS */
+    .indigenous { background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); }
+    .indigenous-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; margin-top: 1rem;
+    }
+    .indig-visual {
+      border-radius: 20px; height: 380px;
+      background: linear-gradient(160deg, #7c2d12, #92400e, #b45309, #d97706);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7rem; flex-shrink: 0;
+      box-shadow: 0 20px 50px rgba(124,45,18,.3);
+    }
+    .indig-content h3 { font-size: 1.5rem; font-weight: 800; color: var(--ocean); margin-bottom: 1rem; margin-top: 0; }
+    .indig-content p { font-size: .96rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.2rem; }
+    .experience-list { list-style: none; display: flex; flex-direction: column; gap: .8rem; margin-top: 1.5rem; }
+    .experience-list li {
+      display: flex; align-items: flex-start; gap: .8rem;
+      font-size: .93rem; color: var(--text); line-height: 1.55;
+      background: var(--light); border-radius: 12px; padding: .9rem 1.1rem;
+    }
+    .exp-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+    /* FOOD */
+    .food { background: rgba(255,247,237,0.9); backdrop-filter: blur(4px); }
+    .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .food-card {
+      background: var(--white); border-radius: 16px; padding: 1.8rem;
+      border: 1.5px solid #fed7aa; display: flex; gap: 1.2rem; align-items: flex-start;
+    }
+    .food-emoji { font-size: 2.2rem; flex-shrink: 0; }
+    .food-card h4 { font-size: 1rem; font-weight: 700; color: var(--ocean); margin-bottom: .4rem; }
+    .food-card p { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+    .food-where { font-size: .78rem; font-weight: 600; color: var(--coral); margin-top: .6rem; }
+
+    /* COASTAL TOWNS */
+    .towns { background: rgba(240,249,255,0.88); backdrop-filter: blur(4px); }
+    .towns-row { display: flex; flex-direction: column; gap: 1.2rem; }
+    .town-strip {
+      display: flex; align-items: center; gap: 2rem;
+      background: var(--white); border-radius: 16px; padding: 1.6rem 2rem;
+      border: 1.5px solid #e2e8f0;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .town-strip:hover { border-color: var(--teal); box-shadow: 0 6px 20px rgba(13,148,136,.1); }
+    .town-num {
+      font-size: 2.5rem; font-weight: 900; color: #e2e8f0;
+      width: 48px; text-align: center; flex-shrink: 0;
+    }
+    .town-body { flex: 1; }
+    .town-name { font-size: 1.05rem; font-weight: 700; color: var(--ocean); margin-bottom: .3rem; }
+    .town-desc { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+    .town-tag {
+      font-size: .72rem; font-weight: 700; padding: .25rem .7rem; border-radius: 99px;
+      background: #ede9fe; color: #6d28d9; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* NATURE */
+    .nature { background: rgba(11,61,94,0.88); backdrop-filter: blur(4px); }
+    .nature .section-label { color: var(--aqua); }
+    .nature .section-title { color: var(--white); }
+    .nature .section-sub { color: rgba(255,255,255,.6); }
+    .nature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 1rem; }
+    .nature-card {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(34,211,238,.2);
+      border-radius: 18px; padding: 2rem 1.5rem; text-align: center;
+    }
+    .nature-icon { font-size: 2.8rem; margin-bottom: 1rem; display: block; }
+    .nature-card h4 { font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: .5rem; }
+    .nature-card p { font-size: .85rem; color: rgba(255,255,255,.55); line-height: 1.6; }
+
+    footer {
+      background: rgba(10,22,40,0.92); color: rgba(255,255,255,.5);
+      text-align: center; padding: 2rem; font-size: .82rem;
+    }
+    footer a { color: var(--aqua); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      section { padding: 3rem 1.5rem; }
+      .page-hero { padding: 3.5rem 1.5rem 3rem; }
+      .highlights-grid { grid-template-columns: 1fr; }
+      .indigenous-split { grid-template-columns: 1fr; gap: 2rem; }
+      .food-grid { grid-template-columns: 1fr; }
+      .nature-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="video-bg-wrap">
+  <video class="video-bg" autoplay muted loop playsinline>
+    <source src="../assets/background.mp4" type="video/mp4">
+  </video>
+  <div class="video-overlay"></div>
+</div>
+
+<nav>
+  <a class="logo" href="../index.html">🌊 AUS COAST</a>
+  <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../itinerary/">Itinerary</a></li>
+    <li><a href="../culture/" class="active">Culture</a></li>
+    <li><a href="../activities/">Activities</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="breadcrumb"><a href="../index.html">Home</a> / Culture</div>
+  <h1>What to See</h1>
+  <p>Queensland is more than beaches. It's 65,000 years of Indigenous history, colonial architecture, World Heritage rainforest, and a coastal culture unlike anywhere else on Earth.</p>
+</div>
+
+<!-- HIGHLIGHTS -->
+<section class="highlights">
+  <div class="section-label">Must-See</div>
+  <h2 class="section-title">Six Cultural Highlights</h2>
+  <p class="section-sub">From natural wonders to living culture — these are the standout experiences along the coast.</p>
+
+  <div class="highlights-grid">
+    <div class="highlight-card">
+      <div class="hc-visual v1">🌀</div>
+      <div class="hc-body">
+        <div class="hc-location">Whitsundays</div>
+        <div class="hc-title">Hill Inlet Lookout</div>
+        <div class="hc-desc">The swirling white silica sands of Hill Inlet shift with every tide, creating an ever-changing abstract painting visible only from the lookout. One of Australia's most photographed natural sights.</div>
+        <span class="hc-badge">Natural Wonder</span>
+      </div>
+    </div>
+
+    <div class="highlight-card">
+      <div class="hc-visual v2">🌿</div>
+      <div class="hc-body">
+        <div class="hc-location">Daintree, Far North QLD</div>
+        <div class="hc-title">Daintree Rainforest</div>
+        <div class="hc-desc">The world's oldest surviving tropical rainforest — over 135 million years old. Where the reef meets the jungle at Cape Tribulation. Walk ancient boardwalks through ferns older than dinosaurs.</div>
+        <span class="hc-badge">UNESCO World Heritage</span>
+      </div>
+    </div>
+
+    <div class="highlight-card">
+      <div class="hc-visual v3">🪃</div>
+      <div class="hc-body">
+        <div class="hc-location">Cairns & surrounds</div>
+        <div class="hc-title">Tjapukai Aboriginal Cultural Park</div>
+        <div class="hc-desc">An immersive cultural experience run by the Djabugay people. Learn traditional dance, throw a boomerang, hear Dreamtime stories, and understand one of Earth's oldest living cultures.</div>
+        <span class="hc-badge">Living Culture</span>
+      </div>
+    </div>
+
+    <div class="highlight-card">
+      <div class="hc-visual v4">🐠</div>
+      <div class="hc-body">
+        <div class="hc-location">Outer Reef, Cairns</div>
+        <div class="hc-title">Great Barrier Reef Marine Park</div>
+        <div class="hc-desc">The largest living structure on Earth — stretching 2,300km along Queensland's coast. Home to 1,500 species of fish, 4,000 types of mollusc, and the most extraordinary coral gardens imaginable.</div>
+        <span class="hc-badge">Seven Natural Wonders</span>
+      </div>
+    </div>
+
+    <div class="highlight-card">
+      <div class="hc-visual v5">🎨</div>
+      <div class="hc-body">
+        <div class="hc-location">Brisbane</div>
+        <div class="hc-title">GOMA — Gallery of Modern Art</div>
+        <div class="hc-desc">One of Australia's finest modern art galleries, right on the Brisbane River. Free general admission. The Australian Cinémathèque screens rare and classic films. A great Day 2 activity while recovering from jet lag.</div>
+        <span class="hc-badge">Free Entry</span>
+      </div>
+    </div>
+
+    <div class="highlight-card">
+      <div class="hc-visual v6">🏙️</div>
+      <div class="hc-body">
+        <div class="hc-location">Brisbane</div>
+        <div class="hc-title">South Bank Parklands</div>
+        <div class="hc-desc">A 17-hectare riverfront park built on the site of World Expo '88. Has a free public beach (Streets Beach) in the middle of the city, the Queensland Museum, GOMA, and some of Brisbane's best restaurants.</div>
+        <span class="hc-badge">City Icon</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDIGENOUS -->
+<section class="indigenous">
+  <div class="section-label">First Nations</div>
+  <h2 class="section-title">65,000 Years of Living Culture</h2>
+
+  <div class="indigenous-split">
+    <div class="indig-visual">🪃</div>
+    <div class="indig-content">
+      <h3>Australia's First Peoples — Queensland's Coast</h3>
+      <p>The Queensland coast has been home to Aboriginal and Torres Strait Islander peoples for at least 65,000 years — making this one of the oldest continuous cultures on Earth. Along the route from Brisbane to Cairns, you pass through the Country of the Yugambeh, Wulgurukaba, Birri-Gubba, and Djabugay peoples.</p>
+      <p>Taking time to engage with First Nations culture is one of the most meaningful things you can do on this trip — and Queensland has some of Australia's best Indigenous cultural experiences.</p>
+      <ul class="experience-list">
+        <li><span class="exp-icon">🎭</span><div><strong>Tjapukai Cultural Park, Cairns</strong> — Performances, storytelling, and hands-on workshops run by the Djabugay Traditional Owners. Half-day or full-day options.</div></li>
+        <li><span class="exp-icon">🚣</span><div><strong>Walkabout Cultural Adventures, Cairns</strong> — A guided rainforest tour with David Numbelmoore, a Kuku Yalanji man, learning bush tucker and tracking skills.</div></li>
+        <li><span class="exp-icon">🎨</span><div><strong>Queensland Museum, Brisbane</strong> — The Dandiiri Maiwar gallery tells the stories of South-East Queensland's Aboriginal and Torres Strait Islander peoples through art, artefacts, and oral history.</div></li>
+        <li><span class="exp-icon">🌊</span><div><strong>Kuku Yalanji Sea Country Tours</strong> — Guided Cape Tribulation reef and rainforest tours from the perspective of Traditional Owners who have cared for this Country for thousands of years.</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOD -->
+<section class="food">
+  <div class="section-label">Food & Drink</div>
+  <h2 class="section-title">Eat Your Way Up the Coast</h2>
+  <p class="section-sub">Queensland's food scene runs from beachside fish and chips to world-class fine dining. Here's what to seek out.</p>
+
+  <div class="food-grid">
+    <div class="food-card">
+      <div class="food-emoji">🦞</div>
+      <div>
+        <h4>Moreton Bay Bugs</h4>
+        <p>A Queensland seafood delicacy — a type of slipper lobster unique to south-east Queensland. Grilled with butter and garlic, they're one of the finest things you'll eat in Australia.</p>
+        <div class="food-where">📍 Fish Lane, Brisbane · Hog's Breath Café</div>
+      </div>
+    </div>
+    <div class="food-card">
+      <div class="food-emoji">🐟</div>
+      <div>
+        <h4>Barramundi on the Barbie</h4>
+        <p>Australia's iconic fish — firm, sweet, sustainably farmed in the tropics. Best eaten at a waterfront spot in Cairns or Port Douglas, cooked on the grill with lemon myrtle and macadamia.</p>
+        <div class="food-where">📍 Ochre Restaurant, Cairns · On the Inlet, Port Douglas</div>
+      </div>
+    </div>
+    <div class="food-card">
+      <div class="food-emoji">🥭</div>
+      <div>
+        <h4>Bowen Mangoes</h4>
+        <p>Queensland grows the world's finest mangoes. The Bowen variety (near the Whitsundays) is the stuff of legend — sweet, fragrant, and eaten straight from the skin. In season Nov–Feb.</p>
+        <div class="food-where">📍 Roadside stalls between Airlie Beach and Cairns</div>
+      </div>
+    </div>
+    <div class="food-card">
+      <div class="food-emoji">☕</div>
+      <div>
+        <h4>Flat White Culture</h4>
+        <p>Australia arguably invented the flat white (or at least perfected it). Brisbane and the Gold Coast have a cafe culture to rival Melbourne — third-wave roasters everywhere, perfect ratio, no exceptions.</p>
+        <div class="food-where">📍 Fonzie Abbott, Brisbane · Paddock Bakery, Gold Coast</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COASTAL TOWNS -->
+<section class="towns">
+  <div class="section-label">Stop by Stop</div>
+  <h2 class="section-title">The Coastal Towns</h2>
+  <p class="section-sub">Each stop on the route has its own distinct character — here's the personality of each place.</p>
+
+  <div class="towns-row">
+    <div class="town-strip">
+      <div class="town-num">01</div>
+      <div class="town-body">
+        <div class="town-name">Brisbane — River City</div>
+        <div class="town-desc">Australia's most underrated city. Sun-drenched, walkable, culturally rich. The river defines it — kayak it, walk it, eat beside it. Fortitude Valley for nightlife, West End for coffee, South Bank for everything else.</div>
+      </div>
+      <span class="town-tag">2 nights</span>
+    </div>
+    <div class="town-strip">
+      <div class="town-num">02</div>
+      <div class="town-body">
+        <div class="town-name">Gold Coast — Surf & Spectacle</div>
+        <div class="town-desc">Brash, energetic, and undeniably fun. High-rises meet world-class surf breaks. Head south to Burleigh Heads for a more laid-back scene — boutique cafes, headland walks, a wildlife sanctuary next door.</div>
+      </div>
+      <span class="town-tag">3 nights</span>
+    </div>
+    <div class="town-strip">
+      <div class="town-num">03</div>
+      <div class="town-body">
+        <div class="town-name">Airlie Beach — Gateway to the Islands</div>
+        <div class="town-desc">A small, buzzing backpacker town built entirely around sailing. One main street, a gorgeous manmade lagoon, and a marina full of boats heading to the Whitsundays. Spend one night here before sailing.</div>
+      </div>
+      <span class="town-tag">1 night</span>
+    </div>
+    <div class="town-strip">
+      <div class="town-num">04</div>
+      <div class="town-body">
+        <div class="town-name">Cairns — Reef Capital</div>
+        <div class="town-desc">A tropical city built on reef tourism. The Esplanade is the social heart — a 4km waterfront boardwalk with a massive free swimming lagoon. Night markets, mudcrab at Ochre, and the dive industry of the world.</div>
+      </div>
+      <span class="town-tag">4 nights</span>
+    </div>
+    <div class="town-strip">
+      <div class="town-num">05</div>
+      <div class="town-body">
+        <div class="town-name">Port Douglas — Stylish & Unhurried</div>
+        <div class="town-desc">Where the Great Barrier Reef meets the Daintree Rainforest. One main street lined with brilliant restaurants, a four-mile deserted beach, and the sense that you've found something most tourists miss.</div>
+      </div>
+      <span class="town-tag">2 nights</span>
+    </div>
+  </div>
+</section>
+
+<!-- NATURE -->
+<section class="nature">
+  <div class="section-label">Natural Wonders</div>
+  <h2 class="section-title">The Landscapes</h2>
+  <p class="section-sub">Queensland packs more UNESCO World Heritage sites into one coastline than almost anywhere on Earth.</p>
+
+  <div class="nature-grid">
+    <div class="nature-card">
+      <span class="nature-icon">🐠</span>
+      <h4>Great Barrier Reef</h4>
+      <p>The largest coral ecosystem on the planet. 344,400 km² of coral, 900 islands, and more marine species than anywhere else in the Southern Hemisphere.</p>
+    </div>
+    <div class="nature-card">
+      <span class="nature-icon">🌿</span>
+      <h4>Daintree Rainforest</h4>
+      <p>135 million years old. Older than the Amazon. Home to 30% of Australia's frog species, 65% of its bat species, and plants found nowhere else on Earth.</p>
+    </div>
+    <div class="nature-card">
+      <span class="nature-icon">🏝️</span>
+      <h4>The Whitsunday Islands</h4>
+      <p>74 islands scattered across the Coral Sea. Mostly uninhabited national park. The silica sand of Whitehaven Beach is 98.9% pure — it won't even heat up in the sun.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>🌊 Australia Coast Trip &nbsp;·&nbsp; <a href="../index.html">Home</a> &nbsp;·&nbsp; <a href="../itinerary/">Itinerary</a> &nbsp;·&nbsp; <a href="../activities/">Activities</a></p>
+</footer>
+
+</body>
+</html>
